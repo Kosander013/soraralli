@@ -137,7 +137,10 @@ function drawStage(r,t,brake){
   }
   objects.forEach(queue);
   r.bots.forEach((bot,i)=>{
-    if(bot.d<course.length+14)queue({...onRoad(bot.d,bot.x),type:'car',index:(r.car+i+1)%3,id:i+1,v:bot.v});
+    if(bot.d<course.length+14){
+      const pos=onRoad(bot.d,bot.x);
+      queue({...pos,type:'car',yaw:pos.yaw+(bot.yaw??0),index:bot.car??(r.car+i+1)%3,id:bot.net?0:i+1,v:bot.v,name:bot.name});
+    }
   });
   queue({...car,type:'car',yaw:car.yaw+r.yaw,index:r.car,id:7,v:r.v});
   for(const o of visible.sort((a,b)=>b.z-a.z)){
@@ -152,7 +155,14 @@ function drawStage(r,t,brake){
       case 'fan':spectator(x,y,k,o.id,t);break;
       case 'board':board(x,y,k*2,o.size);break;
       case 'post':box(x,y-k,k*.15,k,cream);box(x,y-k*.9,k*.15,k*.29,ink);break;
-      case 'car':vehicle(o,project,o.id===7&&brake,t);break;
+      case 'car':
+        vehicle(o,project,o.id===7&&brake,t);
+        if(o.name){
+          ctx.font='bold 11px Arial';ctx.textAlign='center';
+          ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.strokeText(o.name,x,y-k*2.6);
+          ctx.fillStyle=cream;ctx.fillText(o.name,x,y-k*2.6);
+        }
+        break;
     }
   }
   ctx.globalAlpha=1;

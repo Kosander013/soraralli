@@ -32,6 +32,21 @@ function race(track,car,solo){
   return {track,car,solo,state:'count',count:3,time:0,d:0,x:0,v:0,dx:0,yaw:0,
     bots:solo?[]:[-2.6,2.4,-1].map((x,i)=>({x,d:6+i*6,v:0})),place:solo?1:4};
 }
+// Cars in race order. Online cars that have finished rank by their own clocks.
+function standings(r){
+  const done=c=>c===r?!!r.multi&&r.state==='finish':c.time!==undefined;
+  return [r,...r.bots].sort((a,b)=>done(b)-done(a)||(done(a)?a.time-b.time:b.d-a.d));
+}
+// Dead-reckon another player's car from its last message and ease out the error.
+function follow(bot,dt){
+  const n=bot.net, k=Math.min(1,dt*12);
+  n.age+=dt;
+  if(n.age>1&&bot.time===undefined)n.v=0;
+  n.d+=n.v*dt;
+  bot.v=n.v;
+  bot.d+=n.v*dt;
+  for(const key of ['d','x','yaw'])bot[key]+=(n[key]-bot[key])*k;
+}
 function tick(r,input,dt){
   if(r.state==='count'){
     r.count-=dt;
@@ -55,9 +70,12 @@ function tick(r,input,dt){
   r.time+=dt;
   r.d=Math.min(length,r.d+forward*dt);
   r.bots.forEach((bot,i)=>{
-    const speed=13+i*1.65-44*Math.abs(curvature(r.track,bot.d))+.8*Math.sin(bot.d/31+i);
-    bot.v=Math.min(speed,bot.v+dt*7);
-    bot.d+=bot.v*dt;
+    if(bot.net)follow(bot,dt);
+    else{
+      const speed=13+i*1.65-44*Math.abs(curvature(r.track,bot.d))+.8*Math.sin(bot.d/31+i);
+      bot.v=Math.min(speed,bot.v+dt*7);
+      bot.d+=bot.v*dt;
+    }
     if(Math.abs(r.d-bot.d)<3.7 && Math.abs(r.x-bot.x)<1.9){
       const side=r.x>=bot.x?1:-1;
       r.x=bot.x+side*1.91;
@@ -65,11 +83,11 @@ function tick(r,input,dt){
       r.v*=.81;
     }
   });
-  r.place=1+r.bots.filter(b=>b.d>r.d).length;
   if(r.d>=length)r.state='finish';
+  r.place=standings(r).indexOf(r)+1;
 }
 function clock(t){
   const n=Math.floor(t*100);
   return [Math.floor(n/6000),Math.floor(n/100)%60,n%100].map(v=>String(v).padStart(2,'0')).join(':').replace(/:(..)$/,'.$1');
 }
-if(typeof module!=='undefined')module.exports={clearsRoad,cars,routes,bend,direction,curvature,race,tick,clock};
+if(typeof module!=='undefined')module.exports={clearsRoad,cars,routes,bend,direction,curvature,race,tick,standings,clock};
