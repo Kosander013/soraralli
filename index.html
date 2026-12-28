@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soraralli</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <canvas aria-hidden="true"></canvas>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -33,10 +33,17 @@
 </g></svg>
 </h1>
 <section id="choices" aria-label="Kilpailuasetukset">
+<div id="room" hidden>
+<div><label for="name">Nimi</label><input id="name" maxlength="12" autocomplete="off" placeholder="Pelaaja">
+<label for="code">Koodi</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="join">Liity</button><button id="copy">Kopioi linkki</button></div>
+<p id="status" role="status"></p>
+<table id="lobby"><caption>Pistetaulukko</caption></table>
+</div>
 <div class="selector"><span>Rata</span><strong></strong></div>
 <div class="selector"><span>Auto</span><strong></strong></div>
 <div class="selector"><span>Pelimuoto</span><strong></strong></div>
-<button class="primary" id="start">Aja <svg><use href="#arrow" x="-4"/><use href="#arrow" x="4"/></svg></button>
+<button class="primary" id="start"><span>Aja</span> <svg><use href="#arrow" x="-4"/><use href="#arrow" x="4"/></svg></button>
 </section>
 <div id="keys"><span><kbd>←</kbd> <kbd>→</kbd> Ohjaus</span><span><kbd>↑</kbd> Kaasu</span><span><kbd>↓</kbd> Jarru</span><span><kbd>Esc</kbd> Tauko</span></div>
 </main>
@@ -47,6 +54,7 @@
 </aside>
 <section id="hud" hidden aria-label="Mittarit">
 <div id="timing"><b id="time"></b><span id="place"></span><div id="progress"><div></div></div></div>
+<ol id="ranks" hidden aria-label="Kisatilanne"></ol>
 <div id="pace"></div>
 <div id="speed"><b></b> km/h</div>
 <div id="count"></div>
@@ -57,8 +65,8 @@
 </div>
 </section>
 <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" hidden>
-<article><small id="summary"></small><h2 id="heading"></h2><p id="result"></p>
+<article><small id="summary"></small><h2 id="heading"></h2><p id="result"></p><table id="scores" hidden></table>
 <button class="primary" id="resume"></button><button id="back">Valikkoon</button></article>
 </section>
-<script src="race.js"></script><script src="art.js"></script><script src="road.js"></script><script src="vehicle.js"></script><script src="stage.js"></script><script src="controls.js"></script><script src="game.js?v=2"></script>
+<script src="race.js?v=2"></script><script src="art.js"></script><script src="road.js"></script><script src="vehicle.js"></script><script src="stage.js?v=2"></script><script src="controls.js"></script><script src="net.js"></script><script src="game.js?v=3"></script>
 </html>
